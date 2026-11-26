@@ -1,51 +1,35 @@
-// Card de listagem de prestador, usado na tela de Busca. Reaproveita
-// Avatar e Badge.
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Avatar from './Avatar';
-import Badge from './Badge';
 import FavoriteButton from './FavoriteButton';
 import { colors, spacing, radius, typography } from '../theme';
-
 export default function ProviderCard({ provider, onPress }) {
-  return (
-    <View style={styles.card}>
-    <TouchableOpacity style={styles.details} accessibilityRole="button" accessibilityLabel={`Ver ${provider.name}, ${provider.category}, ${provider.city}, ${provider.state}`} activeOpacity={0.85} onPress={onPress}>
-      <Avatar name={provider.name} size={52} />
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
-          {provider.name}
-        </Text>
-        <Badge label={provider.category} />
-        <View style={styles.locationRow}>
-          <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-          <Text style={styles.location} numberOfLines={1}>
-            {provider.city} - {provider.state}
-          </Text>
-        </View>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+  return <View style={styles.card}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Ver ${provider.name}, ${provider.category}, ${provider.city}, ${provider.state}`}
+      activeOpacity={0.8} onPress={onPress} style={styles.details}>
+      <View style={styles.row}><Avatar name={provider.name} size={48}/><View style={styles.identity}>
+        <Text style={styles.name} numberOfLines={2}>{provider.name}</Text>
+        <Text style={styles.category}>{provider.category}</Text>
+      </View></View>
+      <View style={styles.locationRow}><Ionicons name="location-outline" size={16} color={colors.textSecondary}/>
+        <Text style={styles.location}>{provider.city} · {provider.state}</Text></View>
+      {!!provider.description && <Text style={styles.description} numberOfLines={2}>{provider.description}</Text>}
     </TouchableOpacity>
-    <FavoriteButton provider={provider} />
+    <View style={styles.actions}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Ver perfil de ${provider.name}`} onPress={onPress} style={styles.open}>
+        <Text style={styles.link}>Ver perfil</Text><Ionicons name="arrow-forward" size={18} color={colors.primary}/>
+      </TouchableOpacity>
+      <FavoriteButton provider={provider} showLabel/>
     </View>
-  );
+  </View>;
 }
-
 const styles = StyleSheet.create({
-  details: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  info: { flex: 1, marginLeft: spacing.md },
-  name: { ...typography.bodyBold, color: colors.text, marginBottom: 4 },
-  locationRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  location: { ...typography.small, color: colors.textSecondary, marginLeft: 4 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border },
+  details: { gap: 12 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12 }, identity: { flex: 1 },
+  name: { ...typography.h3, color: colors.text }, category: { ...typography.small, color: colors.primary, fontWeight: '600', marginTop: 2 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 }, location: { ...typography.small, color: colors.textSecondary, flex: 1 },
+  description: { ...typography.small, color: colors.textSecondary },
+  actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border, marginTop: 12, paddingTop: 4 },
+  open: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingRight: 12 }, link: { ...typography.small, color: colors.primary, fontWeight: '700' },
 });

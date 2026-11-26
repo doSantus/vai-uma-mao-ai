@@ -1,11 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { transformFileSync } = require('@babel/core');
+const { compile } = require('./helpers/compile.cjs');
 const load = require('./helpers/loadSource.cjs');
 const locationUtils = load('src/utils/location.js');
-const code = transformFileSync('src/hooks/useDeviceLocation.js', {
-  configFile: false, babelrc: false, plugins: ['@babel/plugin-transform-modules-commonjs'],
-}).code;
+const runHook = compile('src/hooks/useDeviceLocation.js', ['module', 'exports', 'require', 'setTimeout', 'clearTimeout']);
 
 // Executa o fluxo do hook com fronteiras nativas e relógio controlados.
 // Não substitui a montagem React nem o teste de permissões no aparelho.
@@ -36,7 +34,7 @@ function setup(overrides = {}, platform = 'android') {
     '../utils/location': locationUtils,
   };
   const module = { exports: {} };
-  new Function('module', 'exports', 'require', 'setTimeout', 'clearTimeout', code)(
+  runHook(
     module, module.exports, name => deps[name], fn => { timer = fn; return 1; }, () => { timer = null; },
   );
   const hook = module.exports.default(v => { fields.city = v; }, v => { fields.state = v; });

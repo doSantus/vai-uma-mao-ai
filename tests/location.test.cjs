@@ -1,18 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { transformFileSync } = require('@babel/core');
-const path = require('node:path');
-function load(file, dependencies = {}) {
-  const code = transformFileSync(path.join(__dirname, file), {
-    configFile: false, babelrc: false, plugins: ['@babel/plugin-transform-modules-commonjs'],
-  }).code;
-  const module = { exports: {} };
-  new Function('module', 'exports', 'require', code)(module, module.exports, (name) => dependencies[name]);
-  return module.exports;
-}
-const search = load('../src/utils/search.js');
-const { stateToUF, addressParts, addressToLocation, resolveAddresses } = load('../src/utils/location.js', { './search': search });
-
+const load = require('./helpers/loadSource.cjs');
+const { stateToUF, addressParts, addressToLocation, resolveAddresses } = load('src/utils/location.js');
 test('normaliza formatos de estado retornados pelo geocodificador', () => {
   for (const value of ['São Paulo', 'SP', 'State of São Paulo', 'Estado de São Paulo', 'São Paulo State', 'BR-SP']) {
     assert.equal(stateToUF(value), 'SP');

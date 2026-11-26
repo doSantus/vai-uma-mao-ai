@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { TouchableOpacity, ActivityIndicator, Alert, AccessibilityInfo, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, ActivityIndicator, Alert, AccessibilityInfo, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useData } from '../context/DataContext';
 import { errorMessage } from '../services/errors';
 import { colors } from '../theme';
 
-export default function FavoriteButton({ provider }) {
+export default function FavoriteButton({ provider, showLabel = false }) {
   const { favoriteIds, toggleFavorite } = useData();
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
@@ -28,6 +28,7 @@ export default function FavoriteButton({ provider }) {
     disabled={saving} onPress={toggle} style={styles.button}
   >
     {saving ? <ActivityIndicator color={colors.primary} /> : <Ionicons name={favorite ? 'heart' : 'heart-outline'} size={26} color={colors.primaryDark} />}
+    {showLabel && <Text style={styles.label}>{favorite ? 'Salvo' : 'Salvar'}</Text>}
   </TouchableOpacity>;
 }
-const styles = StyleSheet.create({ button: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({ button: { minWidth: 48, minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }, label: { fontSize: 14, fontWeight: '600', color: colors.primary } });

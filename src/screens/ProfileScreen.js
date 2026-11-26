@@ -1,93 +1,56 @@
-
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import Avatar from '../components/Avatar';
+import Badge from '../components/Badge';
 import Button from '../components/Button';
 import { useData } from '../context/DataContext';
 import { errorMessage } from '../services/errors';
 import { colors, spacing, radius, typography } from '../theme';
-
-const menuItems = [
-  { icon: 'briefcase-outline', label: 'Meu perfil de prestador', action: 'ProviderForm' },
-  { icon: 'heart-outline', label: 'Favoritos', action: 'Favoritos' },
-  { icon: 'notifications-outline', label: 'Notificações (em breve)' },
-  { icon: 'shield-checkmark-outline', label: 'Privacidade e segurança (em breve)' },
-];
-
 export default function ProfileScreen({ navigation }) {
-  const { profile, providerDraft, session, signOut, beginProvider } = useData();
+  const { profile, providerDraft, session, signOut, beginProvider, favorites } = useData();
   const [leaving, setLeaving] = useState(false);
   const pending = useRef(false);
-  const displayName = session?.name || profile?.name || session?.email || 'Usuário';
+  const displayName = session?.name || profile?.name || session?.email || 'Sua conta';
   async function handleSignOut() {
     if (pending.current) return;
-    pending.current = true;
-    setLeaving(true);
-    try { await signOut(); }
-    catch (error) { Alert.alert('Não foi possível sair', errorMessage(error)); }
+    pending.current = true; setLeaving(true);
+    try { await signOut(); } catch (error) { Alert.alert('Não foi possível sair', errorMessage(error)); }
     finally { pending.current = false; setLeaving(false); }
   }
-  async function openItem(item) {
-    if (!item.action || pending.current) return;
-    if (item.action !== 'ProviderForm' || profile || providerDraft) { navigation.navigate(item.action); return; }
-    pending.current=true;setLeaving(true);
-    try { await beginProvider();navigation.navigate('ProviderForm'); }
-    catch(error) { Alert.alert('Não foi possível abrir o cadastro',errorMessage(error)); }
-    finally {pending.current=false;setLeaving(false);}
+  async function openProvider() {
+    if (pending.current) return;
+    if (profile || providerDraft) { navigation.navigate('ProviderForm'); return; }
+    pending.current = true; setLeaving(true);
+    try { await beginProvider(); navigation.navigate('ProviderForm'); }
+    catch (error) { Alert.alert('Não foi possível abrir o cadastro', errorMessage(error)); }
+    finally { pending.current = false; setLeaving(false); }
   }
-  return (
-    <Screen scroll>
-      <View style={styles.header}>
-        <Avatar name={displayName} size={72} />
-        <Text style={styles.name}>{displayName}</Text>
-        <Text style={styles.email}>{session?.email}</Text>
-        <Text style={styles.email}>{profile ? 'Perfil profissional publicado' : providerDraft ? 'Cadastro profissional em rascunho' : 'Você pode buscar e divulgar serviços'}</Text>
-      </View>
-
-      <View style={styles.menu}>
-        {menuItems.map((item, index) => (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !item.action }}
-            key={item.label}
-            style={[styles.menuItem, index === menuItems.length - 1 && styles.menuItemLast]}
-            onPress={() => openItem(item)}
-            disabled={!item.action || leaving}
-          >
-            <Ionicons name={item.icon} size={20} color={colors.primary} />
-            <Text style={styles.menuLabel}>{item.action === 'ProviderForm' ? profile ? 'Meu perfil de prestador' : providerDraft ? 'Concluir cadastro de prestador' : 'Divulgar meus serviços' : item.label}</Text>
-            {item.action && <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />}
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <Button
-        title="Sair"
-        variant="outline"
-        loading={leaving}
-        onPress={handleSignOut}
-        style={styles.logoutButton}
-      />
-    </Screen>
-  );
+  return <Screen scroll>
+    <ScreenHeader eyebrow="Sua conta" title="Seu espaço por aqui." subtitle="Gerencie seu perfil e os serviços que você oferece."/>
+    <View style={styles.account}><Avatar name={displayName} size={56}/><View style={styles.identity}>
+      <Text style={styles.name}>{displayName}</Text><Text style={styles.email}>{session?.email}</Text>
+    </View></View>
+    <View style={styles.professional}>
+      <Badge label={profile ? 'Perfil publicado' : providerDraft ? 'Rascunho salvo' : 'Para quem faz acontecer'}/>
+      <Text style={styles.title}>{profile ? 'Seu trabalho está em destaque.' : providerDraft ? 'Vamos terminar seu perfil?' : 'Seu trabalho merece ser visto.'}</Text>
+      <Text style={styles.description}>{profile ? 'Atualize seus serviços e mantenha suas informações de contato em dia.' : providerDraft ? 'Continue de onde parou. Seu rascunho ainda não aparece na busca.' : 'Conte o que você faz e receba contatos de pessoas da sua cidade.'}</Text>
+      <Button title={profile ? 'Editar meu perfil profissional' : providerDraft ? 'Concluir meu cadastro' : 'Divulgar meus serviços'} disabled={leaving} onPress={openProvider}/>
+    </View>
+    <TouchableOpacity accessibilityRole="button" disabled={leaving} onPress={() => navigation.navigate('Favoritos')} style={styles.menu}>
+      <Ionicons name="heart-outline" size={24} color={colors.primary}/><View style={styles.identity}>
+        <Text style={styles.name}>Meus favoritos</Text><Text style={styles.description}>{favorites.length} profissional(is) salvo(s)</Text>
+      </View><Ionicons name="chevron-forward" size={20} color={colors.primary}/>
+    </TouchableOpacity>
+    <Button title="Sair da conta" variant="ghost" loading={leaving} onPress={handleSignOut} style={{marginTop: spacing.lg}}/>
+  </Screen>;
 }
-
 const styles = StyleSheet.create({
-  header: { alignItems: 'center', marginTop: spacing.lg, marginBottom: spacing.xl },
-  name: { ...typography.h3, color: colors.text, marginTop: spacing.sm },
-  email: { ...typography.small, color: colors.textSecondary, marginTop: 2 },
-  menu: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  menuItemLast: { borderBottomWidth: 0 },
-  menuLabel: { flex: 1, ...typography.body, color: colors.text, marginLeft: spacing.sm },
-  logoutButton: { marginTop: spacing.lg },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
+  identity: { flex: 1, minWidth: 0 }, name: { ...typography.h3, color: colors.text }, email: { ...typography.small, color: colors.textSecondary, marginTop: 4 },
+  professional: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primaryLight, gap: spacing.md, marginBottom: spacing.lg },
+  title: { ...typography.h2, color: colors.primaryDark }, description: { ...typography.small, color: colors.textSecondary },
+  menu: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 80, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
 });

@@ -5,10 +5,14 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
+    "preview:ui": "node scripts/preview-ui.cjs",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "node scripts/lint.cjs",
+    "coverage": "node scripts/coverage.cjs",
+    "quality": "npm run lint && npm run coverage"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -36,6 +40,10 @@
   "devDependencies": {
     "@babel/core": "^7.25.0",
     "@electric-sql/pglite": "^0.5.11",
-    "babel-preset-expo": "~58.0.0"
+    "babel-preset-expo": "~58.0.0",
+    "esbuild": "^0.28.2",
+    "react-dom": "^19.3.0",
+    "react-native-web": "^0.21.4",
+    "react-test-renderer": "^19.3.0"
   }
 }

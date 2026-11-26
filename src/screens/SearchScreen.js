@@ -10,6 +10,7 @@ import { useData } from '../context/DataContext';
 import { errorMessage } from '../services/errors';
 import { colors, spacing, typography } from '../theme';
 import useDeviceLocation from '../hooks/useDeviceLocation';
+import ScreenHeader from '../components/ScreenHeader';
 
 const emptyFilters={search:'',city:'',state:'',selectedCategory:''};
 export default function SearchScreen({ navigation }) {
@@ -18,6 +19,7 @@ export default function SearchScreen({ navigation }) {
   const focused=useIsFocused();
   const [filters,setFilters]=useState(emptyFilters);
   const [ready,setReady]=useState(false);
+  const [filterReset,setFilterReset]=useState(0);
   const [rows,setRows]=useState([]);
   const [busy,setBusy]=useState(false);
   const [more,setMore]=useState(false);
@@ -65,6 +67,7 @@ export default function SearchScreen({ navigation }) {
   }
   async function clearFilters(){
     setFilters(emptyFilters);
+    setFilterReset(value=>value+1);
     try{await api.current.preferences.clear(api.current.session.id);setStorageError('');}
     catch{setStorageError('Não foi possível limpar os filtros salvos.');}
   }
@@ -72,12 +75,13 @@ export default function SearchScreen({ navigation }) {
     keyboardShouldPersistTaps="handled" data={rows} keyExtractor={item=>item.id}
     refreshing={busy} onRefresh={refresh}
     ListHeaderComponent={<>
-      <View style={styles.header}><Text style={styles.title}>Buscar prestadores</Text><Text style={styles.note}>{rows.length} profissional(is) carregado(s)</Text></View>
-      <FilterBar search={filters.search} onSearchChange={setField('search')} categories={data.categories}
+      <ScreenHeader eyebrow="Na sua região" title="De que ajuda você precisa?" subtitle="Encontre o profissional para o seu próximo projeto."/>
+      <FilterBar key={filterReset} search={filters.search} onSearchChange={setField('search')} categories={data.categories}
         selectedCategory={filters.selectedCategory||null} onSelectCategory={setField('selectedCategory')}
         city={filters.city} onCityChange={setField('city')} state={filters.state} onStateChange={setField('state')}
         onUseLocation={useCurrentLocation} locating={locating} locationMessage={locationMessage}/>
-      <Button title="Limpar filtros" variant="ghost" onPress={clearFilters}/>
+      {Object.values(filters).some(Boolean) && <Button title="Limpar filtros" variant="ghost" size="sm" onPress={clearFilters}/>}
+      <View style={styles.results}><Text accessibilityRole="header" style={styles.resultTitle}>Profissionais</Text><Text style={styles.note}>{rows.length} carregado(s)</Text></View>
       {!!storageError&&<Text accessibilityRole="alert" style={styles.note}>{storageError}</Text>}
       {!!(error||data.loadError)&&<><Text accessibilityRole="alert" style={styles.error}>{error||data.loadError}</Text><Button title="Tentar novamente" variant="outline" disabled={busy} onPress={refresh}/></>}
     </>}
@@ -87,4 +91,4 @@ export default function SearchScreen({ navigation }) {
     contentContainerStyle={{paddingBottom:spacing.xl}}/>
   </Screen>;
 }
-const styles=StyleSheet.create({header:{marginVertical:spacing.md},title:{...typography.h2,color:colors.text},note:{...typography.small,color:colors.textSecondary,marginVertical:spacing.sm},error:{...typography.body,color:colors.error,marginVertical:spacing.sm}});
+const styles=StyleSheet.create({results:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',marginBottom:spacing.sm,gap:spacing.sm},resultTitle:{...typography.h3,color:colors.text},note:{...typography.small,color:colors.textSecondary,marginVertical:spacing.sm},error:{...typography.body,color:colors.error,marginVertical:spacing.sm}});

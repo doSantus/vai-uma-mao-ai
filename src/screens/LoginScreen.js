@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useData } from '../context/DataContext';
 import { errorMessage } from '../services/errors';
 import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { colors, spacing, typography } from '../theme';
@@ -69,11 +70,9 @@ export default function LoginScreen() {
   }
   const changeMode=(value)=>{setMode(value);setErrors({});setPassword('');setConfirmPassword('');};
   return <Screen scroll>
-    <View style={styles.header}>
-      <Ionicons name={verification ? 'mail-outline' : 'hand-left'} size={48} color={colors.primary}/>
-      <Text style={styles.title}>{verification ? 'Confira seu e-mail' : mode==='recover' ? 'Recuperar senha' : 'Vai uma mão ai'}</Text>
-      <Text style={styles.subtitle}>{verification ? email.trim() : 'Encontre ou divulgue serviços na sua cidade'}</Text>
-    </View>
+    <ScreenHeader eyebrow={verification ? 'Confirmação' : mode==='recover' ? 'Acesso à conta' : 'Vai uma mão aí'}
+      title={verification ? 'Confira seu e-mail' : mode==='recover' ? 'Vamos recuperar seu acesso.' : mode==='register' ? 'Vamos começar?' : 'Uma boa ajuda começa por aqui.'}
+      subtitle={verification ? email.trim() : mode==='recover' ? 'Enviaremos um código para o seu e-mail.' : mode==='register' ? 'Uma conta para encontrar ajuda e oferecer seus serviços.' : 'Encontre profissionais ou divulgue seus serviços na sua cidade.'}/>
     {verification ? <>
       <Text style={styles.subtitle}>Se o endereço estiver apto, você receberá um código por e-mail. Digite o código abaixo e confira também a caixa de spam. Se já confirmou sua conta, volte para Entrar ou recupere sua senha.</Text>
       <Input label="Código de confirmação" keyboardType="number-pad" autoComplete="one-time-code" value={code} onChangeText={setCode} maxLength={12} editable={!busy} error={errors.code}/>
@@ -84,10 +83,10 @@ export default function LoginScreen() {
     </> : <>
       {mode!=='recover' && <View style={styles.tabs}>
         <View style={styles.tab}><Button title="Entrar" variant={mode==='login'?'primary':'ghost'} disabled={busy} onPress={()=>changeMode('login')}/></View>
-        <View style={styles.tab}><Button title="Cadastrar" variant={mode==='register'?'primary':'ghost'} disabled={busy} onPress={()=>changeMode('register')}/></View>
+        <View style={styles.tab}><Button title="Criar conta" variant={mode==='register'?'primary':'ghost'} disabled={busy} onPress={()=>changeMode('register')}/></View>
       </View>}
       {mode==='register' && <Input label="Nome completo" value={name} onChangeText={setName} autoCapitalize="words" maxLength={100} editable={!busy} error={errors.name}/>}
-      <Input label="E-mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!busy} error={errors.email}/>
+      <Input label="E-mail" placeholder="voce@exemplo.com" autoComplete="email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!busy} error={errors.email}/>
       {mode!=='recover' && <Input label="Senha" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} editable={!busy} error={errors.password}/>}
       {mode==='register' && <Input label="Confirmar senha" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} editable={!busy} error={errors.confirmPassword}/>}
       {!!errors.general && <Text accessibilityRole="alert" style={styles.error}>{errors.general}</Text>}
@@ -98,13 +97,15 @@ export default function LoginScreen() {
         {!googleAvailable && <Text style={styles.note}>Google ainda não está disponível nesta instalação. Você pode entrar com e-mail e senha.</Text>}
       </>}
     </>}
+    {!verification && mode==='login' && <View style={styles.welcome}><Text style={styles.welcomeTitle}>Perto de você</Text><Text style={styles.subtitle}>Busque por profissão, salve seus favoritos e converse diretamente.</Text></View>}
   </Screen>;
 }
 const styles=StyleSheet.create({
   header:{alignItems:'center',marginTop:spacing.xl,marginBottom:spacing.lg},
   title:{...typography.h2,color:colors.text,textAlign:'center',marginTop:spacing.sm},
-  subtitle:{...typography.body,color:colors.textSecondary,textAlign:'center',marginVertical:spacing.sm},
-  tabs:{flexDirection:'row',gap:spacing.sm,marginBottom:spacing.lg},tab:{flex:1},
+  subtitle:{...typography.body,color:colors.textSecondary,marginVertical:spacing.sm},
+  tabs:{flexDirection:'row',gap:spacing.sm,marginBottom:spacing.lg,backgroundColor:colors.primaryLight,borderRadius:20,padding:4},tab:{flex:1},
+  welcome:{backgroundColor:colors.surface,borderRadius:16,padding:spacing.md,marginTop:spacing.md},welcomeTitle:{...typography.h3,color:colors.text},
   button:{marginTop:spacing.md},error:{...typography.body,color:colors.error,marginBottom:spacing.md},
   note:{...typography.small,color:colors.textSecondary,textAlign:'center',marginVertical:spacing.md},
 });

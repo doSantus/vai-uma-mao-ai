@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import CategoryAutocomplete from '../components/CategoryAutocomplete';
@@ -92,12 +93,12 @@ export default function ProviderFormScreen({ navigation }) {
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Voltar" disabled={saving} onPress={() => navigation.canGoBack() ? navigation.goBack() : completeOnboarding().catch(error=>Alert.alert('Não foi possível voltar',errorMessage(error)))} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color={colors.text} />
+          <Text style={styles.backLabel}>Voltar</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>{editing ? 'Editar perfil de prestador' : 'Cadastro de prestador'}</Text>
       </View>
-
-      <Text style={styles.help}>Apresente seus serviços. Os campos abaixo são obrigatórios, exceto bairros ou regiões.</Text>
-      <Input label="Nome de divulgação" placeholder="Seu nome ou nome profissional" maxLength={80} value={name} onChangeText={setName} error={errors.name} />
+      <ScreenHeader compact eyebrow="Seu trabalho" title={editing ? 'Seu perfil, atualizado.' : 'Apresente seus serviços.'} subtitle={editing ? 'Mantenha seus serviços e contatos em dia.' : 'Salve um rascunho e termine quando quiser.'}/>
+      <Text style={styles.sectionTitle}>01  Sobre você</Text>
+      <Input label="Nome de divulgação" placeholder="Seu nome ou nome profissional" editable={!saving} maxLength={80} value={name} onChangeText={setName} error={errors.name} />
 
       <CategoryAutocomplete
         label="Categoria principal"
@@ -110,18 +111,20 @@ export default function ProviderFormScreen({ navigation }) {
         error={errors.category}
         disabled={saving}
       />
+      <Text style={styles.sectionTitle}>02  Onde você atende</Text>
       <LocationFields
         city={city} onCityChange={setCity} state={state} onStateChange={setState}
         onUseLocation={useCurrentLocation} locating={locating}
         locationMessage={locationMessage} errors={errors} disabled={saving}
       />
-
+      <Text style={styles.sectionTitle}>03  Contato e serviços</Text>
       <Input
         label="Telefone / WhatsApp"
         placeholder="5562999999999"
         value={phone}
         onChangeText={setPhone}
         keyboardType="phone-pad"
+        editable={!saving}
         error={errors.phone}
       />
 
@@ -132,6 +135,7 @@ export default function ProviderFormScreen({ navigation }) {
         onChangeText={setDescription}
         error={errors.description}
         maxLength={1000}
+        editable={!saving}
         multiline
         numberOfLines={4}
       />
@@ -146,8 +150,8 @@ export default function ProviderFormScreen({ navigation }) {
         <Text style={styles.optionText}>{mode}</Text>
       </TouchableOpacity>)}
       {!!errors.serviceModes && <Text accessibilityRole="alert" style={styles.help}>{errors.serviceModes}</Text>}
-      <Input label="Bairros ou regiões atendidas (opcional)" placeholder="Ex.: Centro e bairros próximos" value={regions} onChangeText={setRegions} maxLength={200} />
-      <Text style={styles.help}>Ao publicar, seu nome de divulgação, serviços, cidade e WhatsApp ficarão visíveis para outros usuários. O rascunho é privado.</Text>
+      <Input label="Bairros ou regiões atendidas (opcional)" placeholder="Ex.: Centro e bairros próximos" editable={!saving} value={regions} onChangeText={setRegions} maxLength={200} />
+      <View style={styles.notice}><Ionicons name="information-circle-outline" size={22} color={colors.primary}/><Text style={[styles.help,{flex:1,marginBottom:0}]}>Ao publicar, seu nome de divulgação, serviços, cidade e WhatsApp ficarão visíveis para outros usuários. Todos os campos são obrigatórios, exceto regiões atendidas. O rascunho é privado.</Text></View>
 
       <Button title={editing ? 'Salvar alterações' : 'Publicar meu perfil'} disabled={locating} loading={saving} onPress={handleSave} style={styles.saveButton} />
       {!editing && <Button title="Salvar rascunho e concluir depois" variant="outline" disabled={saving || locating} onPress={saveForLater} style={styles.saveButton} />}
@@ -157,12 +161,15 @@ export default function ProviderFormScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm, marginBottom: spacing.lg },
-  backButton: { marginRight: spacing.sm, minHeight: 48, minWidth: 48, justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },
+  backLabel: { ...typography.small, color: colors.primary, fontWeight: '600' },
+  sectionTitle: { ...typography.h3, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.md },
+  notice: { flexDirection: 'row', gap: 10, padding: spacing.md, backgroundColor: colors.primaryLight, borderRadius: 16, marginVertical: spacing.md },
+  backButton: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 16, minHeight: 48, minWidth: 48 },
   title: { ...typography.h2, color: colors.text, flexShrink: 1 },
   saveButton: { marginTop: spacing.sm },
   help: { ...typography.small, color: colors.textSecondary, marginBottom: spacing.md },
   label: { ...typography.bodyBold, color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: spacing.sm },
+  option: { flexDirection: 'row', alignItems: 'center', minHeight: 56, padding: spacing.md, marginBottom: spacing.sm, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
   optionText: { ...typography.body, color: colors.text, marginLeft: spacing.sm, flexShrink: 1 },
 });

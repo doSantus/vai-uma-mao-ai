@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Input from './Input';
 import { colors, spacing, radius, typography } from '../theme';
@@ -9,10 +9,12 @@ export default function LocationFields({
   locationMessage, errors = {}, disabled = false,
 }) {
   const busy = disabled || locating;
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale > 1.3;
   return <View>
-    <View style={styles.row}>
-      <Input label="Cidade" placeholder="Sua cidade" value={city} onChangeText={onCityChange} editable={!busy} error={errors.city} style={styles.cityInput} />
-      <Input label="UF" accessibilityLabel="Estado, sigla com duas letras" placeholder="UF" value={state} onChangeText={onStateChange} editable={!busy} error={errors.state} autoCapitalize="characters" maxLength={2} style={styles.stateInput} />
+    <View style={[styles.row, stacked && { flexDirection: 'column' }]}>
+      <Input label="Cidade" placeholder="Sua cidade" value={city} onChangeText={onCityChange} editable={!busy} error={errors.city} style={!stacked && styles.cityInput} />
+      <Input label="UF" accessibilityLabel="Estado, sigla com duas letras" placeholder="UF" value={state} onChangeText={onStateChange} editable={!busy} error={errors.state} autoCapitalize="characters" maxLength={2} style={!stacked && styles.stateInput} />
     </View>
     <TouchableOpacity
       accessibilityRole="button"

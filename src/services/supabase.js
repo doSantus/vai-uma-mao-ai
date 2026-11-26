@@ -4,13 +4,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, processLock } from '@supabase/supabase-js';
 import { createTimeoutFetch } from './http';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
-// Falhar de forma explícita, sem reativar o login demonstrativo por engano.
-export const isConfigured = /^https:\/\/[a-z0-9.-]+(?::\d+)?\/?$/i.test(url)
-  && !url.includes('seu-projeto') && key.length > 30 && key.startsWith('sb_publishable_');
-export const supabase = isConfigured ? createClient(url, key, {
-  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true,
-    detectSessionInUrl: false, flowType: 'pkce', lock: processLock },
-  global: { fetch: createTimeoutFetch(fetch) },
+import { backendConfig } from './backendConfig';
+import { createSessionStorage } from './sessionStorage';
+
+const config = backendConfig(process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+export const isConfigured = Boolean(config);
+export const backendOrigin = config?.origin;
+export const supabase = config ? createClient(config.origin, config.key, {
+  auth: {
+    storageKey: config.storageKey, storage: createSessionStorage(AsyncStorage, config.storageKey),
+    autoRefreshToken: true, persistSession: true, detectSessionInUrl: false,
+    flowType: 'pkce', lock: processLock,
+  },
+  global: { fetch: createTimeoutFetch(fetch, 20000, config.origin) },
 }) : null;

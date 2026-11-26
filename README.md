@@ -4,6 +4,35 @@ Aplicativo mobile para encontrar prestadores por profissão, cidade e estado, sa
 favoritos e entrar em contato pelo WhatsApp. Toda pessoa cria uma conta única e pode
 optar por divulgar serviços depois do cadastro.
 
+## Etapa 8 — Segurança, testes e qualidade
+
+Execute `npm ci` e `npm run quality` para reproduzir a análise estática, os testes
+e a verificação do mínimo de 70% de cobertura de linhas. Em 26/11/2026, os 55
+testes passaram, a cobertura global chegou a 75,26% e a análise dos 42 arquivos
+do aplicativo terminou sem ocorrências. Os testes usam dados controlados e rodam sem `.env`.
+
+O cliente limita as requisições autenticadas à origem HTTPS configurada e mantém
+os tokens em memória. Ao encerrar o processo do app, é preciso entrar novamente.
+Veja os módulos testados, os resultados e o tratamento dos dados em
+[docs/etapa-08.md](docs/etapa-08.md).
+
+## Interface mobile
+
+As telas foram redesenhadas com referência no [Figma](https://www.figma.com/design/7rM75WeN3b805vCsDXP47C):
+campos com rótulos persistentes, mostrar/ocultar senha, filtros de localização
+expansíveis, cartões mais informativos, cadastro organizado em seções e navegação
+com áreas seguras. Os fluxos continuam conectados aos serviços existentes.
+
+Veja [decisões de ergonomia, prévia local e checklist](docs/interface-mobile.md).
+Para abrir a prévia com dados fictícios, execute `npm run preview:ui` e acesse
+`http://127.0.0.1:4173`. O app real continua iniciando pelo Expo.
+
+Na revisão da interface, a suíte passou com **47 testes**, incluindo nove testes de interação dos
+componentes. O Expo Doctor passou em **20/20** e a exportação Android/iOS foi validada.
+A revisão visual da implementação no aparelho permanece pendente; a ferramenta
+de controle do navegador interrompeu a conferência por não conseguir identificar
+a URL da janela do Windows com segurança.
+
 ## Etapa 7 — Estado global e localização nativa
 
 O aplicativo compartilha sessão, perfil, categorias e favoritos entre as telas com
@@ -123,7 +152,7 @@ privado e independente do nome profissional. Todos podem buscar e favoritar prof
 - Favoritos privados por usuário, sem duplicatas, com exclusão em cascata.
 - Detalhes atualizados e contato por WhatsApp externo.
 - Sugestões de categoria e localização opcional; preenchimento manual continua disponível.
-- Sessão restaurada pelo Supabase Auth; filtros salvos em JSON no AsyncStorage por projeto/UUID.
+- Sessão mantida em memória durante o uso do app e filtros salvos no AsyncStorage por projeto/UUID.
 - Validações no aplicativo e banco, estados de espera, mensagens de erro e repetição manual.
 
 ## Arquitetura
@@ -164,7 +193,7 @@ alinhadas às versões recomendadas do SDK 58 e o Expo Doctor passou em **20/20*
 verificações. A exportação Android/iOS foi validada. As verificações locais
 não substituem os roteiros manuais das Etapas 5 e 7. Os testes do hook de localização
 usam APIs nativas e relógio controlados e não validam o GPS ou o diálogo do sistema.
-O visual verde original foi mantido.
+A identidade verde foi mantida e refinada no redesign descrito acima.
 
 O npm reportou 37 alertas de vulnerabilidade na árvore de dependências durante a
 instalação (2 moderados, 34 altos e 1 crítico). Isso requer uma análise específica
@@ -189,9 +218,9 @@ real nem importado automaticamente. E-mails iguais não comprovam propriedade de
 Os profissionais fictícios não fazem parte do catálogo remoto.
 
 Não há fila de gravação offline nem sincronização em tempo real. O app atualiza dados
-ao abrir telas, após operações e ao puxar para atualizar. AsyncStorage não oferece
-criptografia própria: é usado pelo SDK para sessão e pelo app para filtros; senhas
-não são armazenadas. Limpar os dados do aplicativo remove sessão/preferências locais,
-mas não os dados remotos. A confirmação de e-mail não certifica qualificação profissional.
+ao abrir telas, após operações e ao puxar para atualizar. O AsyncStorage guarda os
+filtros. Na primeira leitura ou gravação da sessão, o app limpa as credenciais
+que versões anteriores salvaram nesse armazenamento para o projeto configurado.
+A confirmação de e-mail não certifica qualificação profissional.
 
 Repositório: [doSantus/vai-uma-mao-ai](https://github.com/doSantus/vai-uma-mao-ai).

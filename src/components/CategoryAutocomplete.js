@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Keyboard } from 'react-native';
 import Input from './Input';
 import { suggestCategories } from '../utils/search';
@@ -6,12 +6,18 @@ import { colors, spacing, radius, typography } from '../theme';
 
 export default function CategoryAutocomplete({ categories, selectedCategory, onSelectCategory, label = 'Profissão', error, disabled = false }) {
   const [profession, setProfession] = useState(selectedCategory || '');
-  const suggestions = selectedCategory ? [] : suggestCategories(categories, profession);
+  const [focused, setFocused] = useState(false);
+  const editing = useRef(false);
+  useEffect(() => {
+    if (editing.current) { editing.current = false; return; }
+    setProfession(selectedCategory || '');
+  }, [selectedCategory]);
+  const suggestions = selectedCategory || !focused ? [] : suggestCategories(categories, profession);
 
   function changeProfession(text) {
     if (disabled) return;
     setProfession(text);
-    onSelectCategory(null);
+    if (selectedCategory) { editing.current = true; onSelectCategory(null); }
   }
 
   return <View>
@@ -22,6 +28,7 @@ export default function CategoryAutocomplete({ categories, selectedCategory, onS
         error={error}
         editable={!disabled}
         onChangeText={changeProfession}
+        onFocus={() => setFocused(true)}
         autoCorrect={false}
         accessibilityHint="Digite parte da profissão e toque em uma sugestão abaixo para selecionar."
         style={styles.professionInput}
@@ -40,6 +47,7 @@ export default function CategoryAutocomplete({ categories, selectedCategory, onS
               onPress={() => {
                 setProfession(category);
                 onSelectCategory(category);
+                setFocused(false);
                 Keyboard.dismiss();
               }}
             >

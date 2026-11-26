@@ -1,13 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { transformFileSync } = require('@babel/core');
-const path = require('node:path');
-const compiled = transformFileSync(path.join(__dirname, '../src/data/localRepository.js'), {
-  configFile: false, babelrc: false, plugins: ['@babel/plugin-transform-modules-commonjs'],
-}).code;
-const loaded = { exports: {} };
-new Function('module', 'exports', compiled)(loaded, loaded.exports);
-const { createLocalRepository, STORAGE_KEY } = loaded.exports;
+const load = require('./helpers/loadSource.cjs');
+const { createLocalRepository, STORAGE_KEY } = load('src/data/localRepository.js');
 const examples = [{ id: '1', name: 'Exemplo' }, { id: '2', name: 'Outro exemplo' }];
 const account = { email: 'teste@example.com', name: 'Teste', role: 'prestador' };
 const profile = { name: 'João Teste', category: 'Eletricista', city: 'Goiânia', state: 'GO', phone: '5562999990000', description: 'Instalações' };

@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import LoginScreen from '../screens/LoginScreen';
 import SearchScreen from '../screens/SearchScreen';
@@ -50,13 +50,18 @@ function ProfileStack() {
 }
 
 function MainTabsNavigator() {
+  const insets = useSafeAreaInsets();
   return (
     <MainTabs.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { height: 60, paddingBottom: 8, paddingTop: 6 },
+        tabBarHideOnKeyboard: true,
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginTop: 3 },
+        tabBarActiveBackgroundColor: colors.primaryLight,
+        tabBarItemStyle: { borderRadius: 16, marginHorizontal: 6, marginVertical: 4 },
+        tabBarStyle: { height: 72 + insets.bottom, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 4, backgroundColor: colors.surface, borderTopColor: colors.border, elevation: 0 },
         tabBarIcon: ({ color, size, focused }) => {
           const icons = {
             Busca: focused ? 'search' : 'search-outline',

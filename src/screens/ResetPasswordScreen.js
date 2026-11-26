@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Text, Alert } from 'react-native';
 import Screen from '../components/Screen';
+import ScreenHeader from '../components/ScreenHeader';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { useData } from '../context/DataContext';
@@ -22,7 +23,7 @@ export default function ResetPasswordScreen() {
     finally {pending.current=false;setBusy(false);}
   }
   return <Screen scroll>
-    <Text style={{...typography.h2,color:colors.text,marginVertical:spacing.lg}}>Defina sua nova senha</Text>
+    <ScreenHeader eyebrow="Acesso à conta" title="Uma nova senha. Um novo começo." subtitle="Use pelo menos 8 caracteres e confirme sua nova senha abaixo."/>
     <Input label="Nova senha" value={password} onChangeText={setPassword} secureTextEntry editable={!busy}/>
     <Input label="Repita a senha" value={confirm} onChangeText={setConfirm} secureTextEntry editable={!busy} error={error}/>
     <Button title="Salvar nova senha" loading={busy} onPress={save}/>

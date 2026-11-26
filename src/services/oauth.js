@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import Constants from 'expo-constants';
-import { supabase } from './supabase';
+import { supabase, backendOrigin } from './supabase';
 import { unwrap, userError } from './errors';
 import { createOAuthCallback } from './oauthCallback';
 WebBrowser.maybeCompleteAuthSession();
@@ -14,7 +14,12 @@ export async function signInWithGoogle() {
   const { url } = await unwrap(supabase.auth.signInWithOAuth({ provider: 'google', options: {
     redirectTo: OAUTH_REDIRECT, skipBrowserRedirect: true,
   } }));
-  const result = await WebBrowser.openAuthSessionAsync(url, OAUTH_REDIRECT);
+  const destination = new URL(url);
+  if (destination.origin !== backendOrigin || destination.username || destination.password ||
+      destination.pathname !== '/auth/v1/authorize') {
+    throw userError('O endereço de autenticação recebido é inválido.');
+  }
+  const result = await WebBrowser.openAuthSessionAsync(destination.href, OAUTH_REDIRECT);
   if (result.type === 'success') await handleOAuthUrl(result.url);
   // Fechar o navegador deixa a pessoa na tela de acesso; não cria sessão fictícia.
 }

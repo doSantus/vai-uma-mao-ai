@@ -54,26 +54,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 14,
+    minHeight: 56,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
   },
-  sm: { paddingVertical: 10, paddingHorizontal: spacing.md },
+  sm: { minHeight: 48, paddingVertical: 10, paddingHorizontal: spacing.md },
   fullWidth: { width: '100%' },
   disabled: { opacity: 0.5 },
-  text: { ...typography.bodyBold },
+  text: { ...typography.bodyBold, textAlign: 'center', flexShrink: 1 },
 });
 
 const variantStyles = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.accent },
-  outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary },
+  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   ghost: { backgroundColor: 'transparent' },
   whatsapp: { backgroundColor: colors.whatsapp },
 });
 
 const textVariantStyles = StyleSheet.create({
   primary: { color: colors.textInverse },
-  secondary: { color: colors.textInverse },
+  secondary: { color: colors.primaryDark },
   outline: { color: colors.primary },
   ghost: { color: colors.primary },
   whatsapp: { color: colors.textInverse },
